@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AlphaM365: AI built to defend Microsoft 365</title>
+  <link rel="stylesheet" href="src/styles.css" />
+</head>
+<body>
+  <header class="top">
+    <div>
+      <h1>AlphaM365</h1>
+      <div class="sub" style="font-weight:600">Championship-grade AI, built to defend Microsoft 365</div>
+      <div class="sub" id="modelInfo">Loading model...</div>
+    </div>
+    <nav class="tabs" id="tabs">
+      <button data-tab="classify" class="active">Classify</button>
+      <button data-tab="network">Network</button>
+      <button data-tab="docs">Features and math</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ============================ CLASSIFY ============================ -->
+    <section id="tab-classify">
+      <div class="panel">
+        <h2>1. Load data</h2>
+        <div class="grid-input">
+          <div class="drop" id="dropUal" tabindex="0">
+            <strong>UAL export CSV (required)</strong>
+            <span class="hint">Purview Audit export or Search-UnifiedAuditLog | Export-Csv. Only UserLoggedIn / UserLoginFailed rows are used.</span>
+            <span class="file" id="ualName"></span>
+            <input type="file" id="fileUal" accept=".csv,text/csv" hidden />
+          </div>
+          <div class="drop" id="dropEnr" tabindex="0">
+            <strong>IP enrichment CSV (optional)</strong>
+            <span class="hint">ip,country,city,latitude,longitude,asn,asn_org,is_hosting,is_vpn,is_tor. The UAL has no location: without this, geo features are marked unknown.</span>
+            <span class="file" id="enrName"></span>
+            <input type="file" id="fileEnr" accept=".csv,text/csv" hidden />
+          </div>
+          <div class="controls">
+            <label>User's UTC offset (hours) for time of day features
+              <input type="number" id="tz" value="-8" step="0.5" min="-12" max="14" />
+            </label>
+            <button class="btn primary" id="btnRun" disabled>Classify logins</button>
+            <button class="btn" id="btnExample">Load example (sample user, 31 days)</button>
+            <button class="btn" id="btnExport" disabled>Download results CSV</button>
+          </div>
+        </div>
+        <p class="note" style="margin:12px 0 0">Everything runs locally in your browser. No data leaves this page.</p>
+        <div id="parseMsg" class="muted" style="margin-top:8px"></div>
+      </div>
+
+      <div class="panel hidden" id="resultsPanel">
+        <h2>2. Results</h2>
+        <div class="summary" id="summary"></div>
+        <div class="timeline" id="timeline" title="Each tick is a login. Taller = more severe."></div>
+        <div class="timeline-axis" id="timelineAxis"></div>
+      </div>
+
+      <div class="panel hidden" id="tablePanel">
+        <div class="filters" id="filters"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th><th>Time (UTC)</th><th>Operation</th><th>Error</th><th>IP / Location</th><th>Client</th><th>Verdict</th><th>Why</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel hidden" id="detailPanel">
+        <h2>3. Explain this login</h2>
+        <div id="detail"></div>
+      </div>
+    </section>
+
+    <!-- ============================ NETWORK ============================= -->
+    <section id="tab-network" class="hidden">
+      <div class="panel">
+        <h2>FT-Transformer architecture</h2>
+        <div id="archText"></div>
+        <div class="legend" style="margin:10px 0">
+          <span>Dashed box = Transformer block. Right: per head [CLS] attention for the selected login.</span>
+        </div>
+        <div id="netSvg"></div>
+      </div>
+      <div class="panel">
+        <h2>Weights and biases</h2>
+        <p class="muted">Every trainable parameter of the Transformer and the MLP baseline. Red positive, blue negative. Same values: <span class="mono">docs/WEIGHTS.md</span>, <span class="mono">docs/WEIGHTS_MLP.md</span>, <span class="mono">src/weights.js</span>.</p>
+        <label class="muted">Parameter
+          <select id="layerSel"></select>
+        </label>
+        <div id="heat" style="overflow:auto;margin-top:10px"></div>
+      </div>
+    </section>
+
+    <!-- ============================ DOCS ================================ -->
+    <section id="tab-docs" class="hidden">
+      <div class="panel">
+        <h2>How a login becomes a verdict</h2>
+        <div class="formula">1. Parse CSV row  ->  AuditData JSON  ->  normalized event          (src/ual.js)
+2. Enrich IP    ->  country, lat/lon, ASN, hosting/VPN/Tor flags  (src/geo.js)
+3. Compare with this user's earlier SUCCESSFUL logins           (src/features.js)
+   -> 27 raw features x
+4. Standardize: x' = (x - mean) / std   (training set statistics)
+5. FT-Transformer forward pass                                   (src/transformer.js)
+   T_0 = [CLS],  T_j = x'_j * Wtok[j] + btok[j]      28 tokens x 16
+   Q,K,V = Wq T_0, Wk T, Wv T;  4 heads of size 4
+   A_h = softmax(Q_h K_h^T / sqrt(4));  Z = concat_h(A_h V_h)
+   U = T_0 + Wo Z + bo                               residual
+   Y = U + W2 ReLU(W1 LayerNorm(U) + b1) + b2        feed forward + residual
+   z = Wh ReLU(LayerNorm(Y)) + bh;  p = softmax(z)   3 classes
+   (MLP baseline 27-16-8-3 runs alongside, src/model.js)
+6. Verdict = argmax(p).  Explanation = gradient x input on the verdict class logit z.</div>
+      </div>
+      <div class="panel">
+        <h2>Input features</h2>
+        <div id="featDoc"></div>
+      </div>
+      <div class="panel">
+        <h2>Training summary</h2>
+        <div id="trainDoc"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Classic scripts (not ES modules) so the page also works from file:// -->
+  <script src="src/csv.js"></script>
+  <script src="src/geo.js"></script>
+  <script src="src/ual.js"></script>
+  <script src="src/features.js"></script>
+  <script src="src/model.js"></script>
+  <script src="src/transformer.js"></script>
+  <script src="src/weights.js"></script>
+  <script src="src/examples.js"></script>
+  <script src="src/app.js"></script>
+</body>
+</html>

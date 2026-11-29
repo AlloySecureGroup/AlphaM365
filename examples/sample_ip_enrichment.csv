@@ -1,0 +1,25 @@
+ip,country,city,latitude,longitude,asn,asn_org,is_hosting,is_vpn,is_tor
+11.0.230.7,US,Seattle,47.7006,-122.2428,AS65010,Example Corp,false,false,false
+11.1.121.118,US,Seattle,47.5102,-122.3815,AS701,Verizon Business,false,false,false
+11.2.0.82,US,Seattle,47.6522,-122.2588,AS20115,Charter Communications,false,false,false
+11.2.0.81,US,Seattle,47.5659,-122.2480,AS20115,Charter Communications,false,false,false
+11.2.1.184,US,Seattle,47.5570,-122.3211,AS20115,Charter Communications,false,false,false
+11.2.1.3,US,Seattle,47.6011,-122.3004,AS20115,Charter Communications,false,false,false
+11.2.1.181,US,Seattle,47.6237,-122.3061,AS20115,Charter Communications,false,false,false
+11.2.2.170,US,Seattle,47.5347,-122.3148,AS20115,Charter Communications,false,false,false
+11.2.2.173,US,Seattle,47.5875,-122.2545,AS20115,Charter Communications,false,false,false
+11.2.1.197,US,Seattle,47.5503,-122.2465,AS20115,Charter Communications,false,false,false
+11.2.2.153,US,Seattle,47.6295,-122.3931,AS20115,Charter Communications,false,false,false
+11.2.1.234,US,Seattle,47.5236,-122.3895,AS20115,Charter Communications,false,false,false
+11.2.128.9,US,Seattle,47.6769,-122.2650,AS20115,Charter Communications,false,false,false
+11.3.81.123,NL,Amsterdam,52.4228,4.8521,AS33915,Vodafone Libertel,false,false,false
+11.1.189.185,US,Seattle,47.6599,-122.2966,AS701,Verizon Business,false,false,false
+11.4.181.223,US,Ashburn,38.9659,-77.4491,AS16509,Amazon AWS EC2,true,false,false
+11.5.219.38,RO,Bucharest,44.4965,26.0580,AS24940,Hetzner Online,true,false,false
+11.6.166.161,NG,Lagos,6.5351,3.3632,AS16509,Amazon AWS EC2,true,false,false
+11.7.235.193,BR,Sao Paulo,-23.5055,-46.6379,AS16276,OVH,true,false,false
+11.8.0.138,RO,Bucharest,44.4796,26.0572,AS9009,M247,true,false,false
+11.9.13.40,NL,Amsterdam,52.4044,4.8163,AS212238,Datacamp (NordVPN egress),false,true,false
+11.10.76.81,US,Ashburn,38.9536,-77.4342,AS9009,M247,true,false,false
+11.11.249.151,US,Ashburn,39.0997,-77.5763,AS400940,Railway,true,false,false
+11.12.207.61,BR,Sao Paulo,-23.5590,-46.7073,AS28573,Claro,false,false,false

@@ -1,0 +1,16 @@
+{
+  "name": "alpham365",
+  "version": "2.0.0",
+  "description": "AlphaM365: championship-grade AI, built to defend Microsoft 365. An inspectable FT-Transformer that classifies Unified Audit Log sign-ins as benign, suspicious or malicious.",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "train": "node training/train.js",
+    "features": "node training/export_features.js",
+    "build": "node training/build.js",
+    "excel": "python3 training/export_excel.py && python3 training/export_excel_mlp.py",
+    "all": "node training/train.js && node training/export_features.js && node training/build.js && python3 training/export_excel.py && python3 training/export_excel_mlp.py",
+    "test": "node tests/run-tests.js"
+  },
+  "engines": { "node": ">=18" }
+}
